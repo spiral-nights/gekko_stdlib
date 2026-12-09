@@ -71,13 +71,12 @@ pub fn grapheme_slice(from: String, index: Int, length: Int) -> String {
   }
 }
 
-/// @patch("gleam/string.unsafe_byte_slice")
-pub fn unsafe_byte_slice(s: String, index: Int, length: Int) -> String {
+/// @patch("gleam/string.unsafe_code_unit_slice")
+pub fn unsafe_code_unit_slice(s: String, index: Int, length: Int) -> String {
   case length <= 0 {
     True -> ""
     False -> {
-      let encoded = mutf8.encode(s, None)
-      let total = mgp.byte_size(encoded)
+      let total = mbuiltin.string_length(s)
       let start = case index < 0 {
         True -> total + index
         False -> index
@@ -90,14 +89,7 @@ pub fn unsafe_byte_slice(s: String, index: Int, length: Int) -> String {
             True -> avail
             False -> length
           }
-          case mgp.bit_array_read_bits(encoded, start * 8, count * 8) {
-            Some(sub) ->
-              case mutf8.decode(sub, None) {
-                Ok(decoded) -> decoded
-                Error(_) -> ""
-              }
-            None -> ""
-          }
+          mbuiltin.unsafe_substring(s, start, start + count)
         }
       }
     }
@@ -126,6 +118,21 @@ pub fn starts_with(s: String, prefix: String) -> Bool {
 /// @patch("gleam/string.ends_with")
 pub fn ends_with(s: String, suffix: String) -> Bool {
   mbuiltin.string_has_suffix(s, suffix)
+}
+
+fn split_loop(s: String, pattern: String, acc: List(String)) -> List(String) {
+  case mbuiltin.string_split_once(s, pattern) {
+    Some(#(before, after)) -> split_loop(after, pattern, [before, ..acc])
+    None -> list.reverse([s, ..acc])
+  }
+}
+
+/// @patch("gleam/string.split")
+pub fn split(string: String, on substring: String) -> List(String) {
+  case substring {
+    "" -> graphemes.split(string)
+    _ -> split_loop(string, substring, [])
+  }
 }
 
 /// @patch("gleam/string.split_once")
@@ -189,6 +196,11 @@ pub fn do_inspect(term: anything) -> StringTree {
 /// @patch("gleam/string.byte_size")
 pub fn byte_size(s: String) -> Int {
   mgp.byte_size(mutf8.encode(s, None))
+}
+
+/// @patch("gleam/string.code_unit_size")
+pub fn code_unit_size(s: String) -> Int {
+  mbuiltin.string_length(s)
 }
 
 /// @patch("gleam/string.remove_prefix")

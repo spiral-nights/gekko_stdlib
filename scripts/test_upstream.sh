@@ -7,14 +7,14 @@
 #   GEKKO           - gekko CLI command or binary path (default: gekko)
 #   TARGETS         - space-separated MoonBit targets (default: "wasm wasm-gc js native")
 #   UPSTREAM_DIR    - optional local checkout of gleam-lang/stdlib
-#   UPSTREAM_REF    - git ref to clone when UPSTREAM_DIR is unset (default: v1.2.0)
+#   UPSTREAM_REF    - git ref to clone when UPSTREAM_DIR is unset (default: v1.3.1)
 #   GEKKO_CACHE_DIR - optional persistent cache directory for clones, staging, and MoonBit builds
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 GEKKO="${GEKKO:-gekko}"
 TARGETS="${TARGETS:-wasm wasm-gc js native}"
-UPSTREAM_REF="${UPSTREAM_REF:-v1.2.0}"
+UPSTREAM_REF="${UPSTREAM_REF:-v1.3.1}"
 GEKKO_CACHE_DIR="${GEKKO_CACHE_DIR:-}"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
@@ -78,7 +78,7 @@ name = "stdlib_parity"
 version = "0.1.0"
 
 [dependencies]
-gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+gleam_stdlib = ">= 1.3.0 and < 2.0.0"
 gekko_stdlib = { path = "$ROOT" }
 
 [tools.gekko.use_shims]
@@ -90,6 +90,16 @@ write_if_changed "$PROJECT_DIR/src/stdlib_parity.gleam" <<'EOF'
 pub fn main() -> Nil {
   Nil
 }
+EOF
+
+write_if_changed "$PROJECT_DIR/src/gleam_stdlib_test.gleam" <<'EOF'
+pub type Target {
+  Erlang
+  JavaScript
+}
+
+// MoonBit strings use UTF-16 code units, matching JavaScript's code_unit_size.
+pub const current_target = JavaScript
 EOF
 
 write_if_changed "$PROJECT_DIR/test/stdlib_parity_test.gleam" <<'EOF'
@@ -229,9 +239,9 @@ for target in $TARGETS; do
   fi
   echo "$out"
   case "$out" in
-    *"passed: 1527, failed: 0"*) ;;
+    *"passed: 1532, failed: 0"*) ;;
     *)
-      echo "FAIL [stdlib_parity/$target]: expected 'passed: 1527, failed: 0'" >&2
+      echo "FAIL [stdlib_parity/$target]: expected 'passed: 1532, failed: 0'" >&2
       exit 1
       ;;
   esac

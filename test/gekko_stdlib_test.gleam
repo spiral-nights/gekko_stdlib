@@ -19,6 +19,9 @@ pub fn int_float_string_smoke_test() {
   assert int.to_string(42) == "42"
   assert float.parse("3.5") == Ok(3.5)
   assert string.uppercase("gekko") == "GEKKO"
+  assert string.code_unit_size("gekko") == 5
+  assert string.split("a,b,c", ",") == ["a", "b", "c"]
+  assert string.drop_start("广州abc", 1) == "州abc"
   assert string_tree.from_strings(["a", "b"]) |> string_tree.to_string == "ab"
 }
 

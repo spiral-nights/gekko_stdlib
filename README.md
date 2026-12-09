@@ -10,7 +10,7 @@ Add both unmodified `gleam_stdlib` and `gekko_stdlib` to your `gleam.toml`:
 
 ```toml
 [dependencies]
-gleam_stdlib = ">= 1.0.0 and < 2.0.0"
+gleam_stdlib = ">= 1.3.0 and < 2.0.0"
 gekko_stdlib = { git = "https://github.com/spiral-nights/gekko_stdlib.git", ref = "main" }
 
 [tools.gekko.use_shims]
@@ -33,7 +33,7 @@ Run the local smoke tests on MoonBit:
 gekko test
 ```
 
-Run the full upstream `gleam_stdlib` parity suite (`1,527` tests across `wasm`, `wasm-gc`, `js`, and `native`) against unmodified Hex `gleam_stdlib`:
+Run the full upstream `gleam_stdlib` parity suite (`1,532` tests across `wasm`, `wasm-gc`, `js`, and `native`) against unmodified Hex `gleam_stdlib`:
 
 ```bash
 ./scripts/test_upstream.sh
